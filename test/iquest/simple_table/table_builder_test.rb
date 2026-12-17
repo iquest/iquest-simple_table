@@ -179,6 +179,38 @@ class TableBuilderTest < SimpleTableTestCase
     assert_equal "/users/#{@alice.id}", link["href"]
   end
 
+  def test_cell_value_is_html_escaped
+    @alice.update!(name: "<script>alert(1)</script>")
+    doc = render_table(User.where(id: @alice.id)) { |t| t.column :name }
+
+    cell = doc.css("tbody td")[1]
+    assert_equal "<script>alert(1)</script>", cell.text.strip
+    assert_nil cell.at_css("script")
+  end
+
+  def test_formatter_returning_plain_string_is_escaped
+    doc = render_table(User.where(id: @alice.id)) { |t| t.column(:name) { |value| "<b>#{value}</b>" } }
+
+    cell = doc.css("tbody td")[1]
+    assert_equal "<b>Alice</b>", cell.text.strip
+    assert_nil cell.at_css("b")
+  end
+
+  def test_formatter_returning_html_safe_string_is_not_escaped
+    doc = render_table(User.where(id: @alice.id)) { |t| t.column(:name) { |value| "<b>#{value}</b>".html_safe } }
+
+    assert_equal "Alice", doc.at_css("tbody td b").text
+  end
+
+  def test_escaped_link_markup_is_not_marked_rowlink_skip
+    @alice.update!(name: '<a href="/x">x</a>')
+    doc = render_table(User.where(id: @alice.id)) { |t| t.column :name }
+
+    cell = doc.css("tbody td")[1]
+    assert_nil cell.at_css("a")
+    refute_includes cell["class"].to_s, "rowlink-skip"
+  end
+
   def test_cell_with_link_is_marked_rowlink_skip
     doc = render_table(User.where(id: @alice.id)) do |t|
       t.column(:name) { |obj, value| link_to(value, user_path(obj)) }
@@ -188,6 +220,32 @@ class TableBuilderTest < SimpleTableTestCase
     cells = doc.css("tbody tr td")
     assert_includes cells[1]["class"], "rowlink-skip"
     refute_includes cells[2]["class"].to_s, "rowlink-skip"
+  end
+
+  def test_rowlink_skip_is_set_per_cell
+    doc = render_table(User.order(:id)) do |t|
+      t.column(:name) { |obj, value| (obj.name == "Alice") ? link_to(value, user_path(obj)) : value }
+    end
+
+    alice_cell, bob_cell = doc.css("tbody tr").map { |tr| tr.css("td")[1] }
+    assert_equal "rowlink-skip", alice_cell["class"]
+    assert_equal "", bob_cell["class"]
+  end
+
+  def test_rowlink_skip_does_not_accumulate
+    doc = render_table(User.order(:id)) do |t|
+      t.column(:name, html: {class: "c"}) { |obj, value| link_to(value, user_path(obj)) }
+    end
+
+    assert_equal ["c rowlink-skip", "c rowlink-skip"], doc.css("tbody tr").map { |tr| tr.css("td")[1]["class"] }
+  end
+
+  def test_rowlink_skip_with_frozen_column_class
+    doc = render_table(User.where(id: @alice.id)) do |t|
+      t.column(:name, html: {class: "c".freeze}) { |obj, value| link_to(value, user_path(obj)) }
+    end
+
+    assert_equal "c rowlink-skip", doc.css("tbody td")[1]["class"]
   end
 
   def test_cell_class_from_array
