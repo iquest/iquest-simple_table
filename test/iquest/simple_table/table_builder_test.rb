@@ -222,6 +222,32 @@ class TableBuilderTest < SimpleTableTestCase
     refute_includes cells[2]["class"].to_s, "rowlink-skip"
   end
 
+  def test_rowlink_skip_is_set_per_cell
+    doc = render_table(User.order(:id)) do |t|
+      t.column(:name) { |obj, value| (obj.name == "Alice") ? link_to(value, user_path(obj)) : value }
+    end
+
+    alice_cell, bob_cell = doc.css("tbody tr").map { |tr| tr.css("td")[1] }
+    assert_equal "rowlink-skip", alice_cell["class"]
+    assert_equal "", bob_cell["class"]
+  end
+
+  def test_rowlink_skip_does_not_accumulate
+    doc = render_table(User.order(:id)) do |t|
+      t.column(:name, html: {class: "c"}) { |obj, value| link_to(value, user_path(obj)) }
+    end
+
+    assert_equal ["c rowlink-skip", "c rowlink-skip"], doc.css("tbody tr").map { |tr| tr.css("td")[1]["class"] }
+  end
+
+  def test_rowlink_skip_with_frozen_column_class
+    doc = render_table(User.where(id: @alice.id)) do |t|
+      t.column(:name, html: {class: "c".freeze}) { |obj, value| link_to(value, user_path(obj)) }
+    end
+
+    assert_equal "c rowlink-skip", doc.css("tbody td")[1]["class"]
+  end
+
   def test_cell_class_from_array
     doc = render_table(User.where(id: @alice.id)) { |t| t.column :name, html: {class: %w[a b]} }
 

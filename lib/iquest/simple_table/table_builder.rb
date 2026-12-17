@@ -217,20 +217,17 @@ module Iquest
       end
 
       ROWLINK_SKIP = "rowlink-skip".freeze
-      # The interpolation below is ERB code, evaluated when the template renders.
-      # standard:disable Lint/InterpolationCheck
       TR_TEMPLATE = '<tr id="<%= row_id %>"><%= actions %>
       <% columns.each do |attr, options| %>
         <%
         options = columns[attr]
         value = ERB::Util.html_escape(get_value(attr, object))
         html_class = options[:html][:class]
-        html_class << " #{ROWLINK_SKIP}" if include_link?(value)
+        html_class = [html_class, ROWLINK_SKIP].reject(&:blank?).join(CLASS_DELIMITER) if include_link?(value)
         %>
         <td class="<%= html_class %>"><%= value %></td>
       <% end %>
       </tr>'.freeze
-      # standard:enable Lint/InterpolationCheck
       TR_ERB = ERB.new(TR_TEMPLATE)
 
       def render_table_row(object)
