@@ -4,7 +4,6 @@ module Iquest
       def simple_table_for(collection, **opts)
         opts[:html] ||= {}
         opts[:html][:class] ||= ["filter-table"]
-        opts[:html][:class] << " " if opts[:html][:class].is_a? String
         opts[:responsive] ||= true
 
         builder = SimpleTable::TableBuilder.new self, collection, opts
