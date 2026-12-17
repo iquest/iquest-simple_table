@@ -58,6 +58,14 @@ class TableBuilderTest < SimpleTableTestCase
     assert_equal "Name", doc.at_css("thead th:nth-child(2)").text.strip
   end
 
+  def test_renders_plain_array_without_pagination
+    doc = render_table([Person.new(id: 1, name: "Carol")]) { |t| t.column :name }
+
+    assert_equal [["Carol"]], cell_texts(doc)
+    assert_equal "", doc.at_css(".totals-block").text.strip
+    assert_nil doc.at_css(".paginate-block nav")
+  end
+
   def test_renders_empty_array_when_class_is_given
     doc = render_table(Kaminari.paginate_array([]), class: Person) { |t| t.column :name }
 

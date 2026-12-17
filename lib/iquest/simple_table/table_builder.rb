@@ -313,6 +313,9 @@ module Iquest
       end
 
       def apply_pagination
+        # A plain Array is rendered whole; wrap it in Kaminari.paginate_array to paginate.
+        return if @collection.is_a?(Array) && !@collection.respond_to?(:page)
+
         page = params[:page] || 1
         per_page = params[:per_page]
         @collection = @collection.page(page).per(per_page)
