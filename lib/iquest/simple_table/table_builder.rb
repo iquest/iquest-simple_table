@@ -1,4 +1,4 @@
-require 'ransack_simple_form'
+require "ransack_simple_form"
 
 module Iquest
   module SimpleTable
@@ -9,8 +9,8 @@ module Iquest
       delegate :polymorphic_path, :polymorphic_url, to: :parent
       delegate :l, :t, :dom_id, to: :parent
       delegate :render, :render_to_string, to: :parent
-      CLASS_DELIMITER = ' '.freeze
-      EMPTY_STRING = ''.freeze
+      CLASS_DELIMITER = " ".freeze
+      EMPTY_STRING = "".freeze
       DEFAULT_FORMATTER = ->(value) do
         case value
         when Time
@@ -43,22 +43,22 @@ module Iquest
           @collection = collection_or_search
           @klass = options[:class] || collection_or_search.first.class
         else
-          raise TypeError, 'ActiveRecord::Relation, ActiveRecord::AssociationRelation, Ransack::Search or Array of ActiveModel like objects expected'
+          raise TypeError, "ActiveRecord::Relation, ActiveRecord::AssociationRelation, Ransack::Search or Array of ActiveModel like objects expected"
         end
         apply_pagination
         # draper
         @collection = @collection.decorate if @collection.respond_to?(:decorate)
         options[:search_url] ||= begin
-                                   polymorphic_path(@klass)
-                                 rescue NoMethodError
-                                   nil
-                                 end
+          polymorphic_path(@klass)
+        rescue NoMethodError
+          nil
+        end
         @options = options
         @table_id = "table_#{@klass}".pluralize.parameterize
         @columns = {}.with_indifferent_access
         @actions = []
         @collection_actions = []
-        @search_input_default_options = { label: false, placeholder: false }.with_indifferent_access
+        @search_input_default_options = {label: false, placeholder: false}.with_indifferent_access
         @attr_classes = {}
       end
 
@@ -68,17 +68,17 @@ module Iquest
         @columns[attr][:label] ||= column_label(attr)
         # iniciaizce search options
         if search.is_a?(Symbol) || search.is_a?(String)
-          @columns[attr][:search] = { search.to_sym => {} }
+          @columns[attr][:search] = {search.to_sym => {}}
         elsif search.is_a? Array
-          @columns[attr][:search] = search.each_with_object({}) { |s, h| h[s.to_sym] = {}; }
+          @columns[attr][:search] = search.each_with_object({}) { |s, h| h[s.to_sym] = {} }
         elsif search.is_a? Hash
           @columns[attr][:search] = search
         end
         @columns[attr][:formatter] ||= block_given? ? block : DEFAULT_FORMATTER
-        @columns[attr][:sort] ||= attr.to_s.tr('.', '_') unless @columns[attr][:sort] == false # sort link attr
+        @columns[attr][:sort] ||= attr.to_s.tr(".", "_") unless @columns[attr][:sort] == false # sort link attr
         @columns[attr][:html] ||= {}
         @columns[attr][:html][:class] = @columns[attr][:html][:class].join(CLASS_DELIMITER) if @columns[attr][:html][:class].is_a?(Array)
-        @columns[attr][:html][:class] ||= ''
+        @columns[attr][:html][:class] ||= ""
       end
 
       def action(**options, &block)
@@ -183,7 +183,7 @@ module Iquest
 
       def render_search_inputs
         return EMPTY_STRING unless @search
-        content_tag :tr, class: 'filters' do
+        content_tag :tr, class: "filters" do
           rendered_columns = columns.map do |col, opts|
             render_column_search_inputs(col, opts)
           end.join.html_safe
@@ -216,7 +216,9 @@ module Iquest
         BUTTONS_ERB.result(binding).html_safe
       end
 
-      ROWLINK_SKIP = 'rowlink-skip'.freeze
+      ROWLINK_SKIP = "rowlink-skip".freeze
+      # The interpolation below is ERB code, evaluated when the template renders.
+      # standard:disable Lint/InterpolationCheck
       TR_TEMPLATE = '<tr id="<%= row_id %>"><%= actions %>
       <% columns.each do |attr, options| %>
         <%
@@ -228,26 +230,27 @@ module Iquest
         <td class="<%= html_class %>"><%= value %></td>
       <% end %>
       </tr>'.freeze
+      # standard:enable Lint/InterpolationCheck
       TR_ERB = ERB.new(TR_TEMPLATE)
 
       def render_table_row(object)
         row_id = begin
-                   "row_#{dom_id(object)}"
-                 rescue StandardError
-                   nil
-                 end
+          "row_#{dom_id(object)}"
+        rescue
+          nil
+        end
         actions = render_actions(object)
         TR_ERB.result(binding).html_safe
       end
 
-      METHOD_DELIMITER = '.'.freeze
+      METHOD_DELIMITER = ".".freeze
 
       def get_value(attr, obj)
         value = if attr.is_a? Symbol
-                  obj.send(attr) if obj.respond_to?(attr)
-                elsif attr.is_a? String
-                  attr.split(METHOD_DELIMITER).inject(obj, :try)
-                end
+          obj.send(attr) if obj.respond_to?(attr)
+        elsif attr.is_a? String
+          attr.split(METHOD_DELIMITER).inject(obj, :try)
+        end
         formatter = @columns[attr][:formatter] || DEFAULT_FORMATTER
         case formatter.arity
         when 1
@@ -259,7 +262,7 @@ module Iquest
         end
       end
 
-      LINK_PATTERN = '<a'.freeze
+      LINK_PATTERN = "<a".freeze
 
       def include_link?(string)
         return false unless string.is_a?(String)
@@ -272,7 +275,7 @@ module Iquest
       </td>'
 
       def render_actions(item)
-        content_tag :td, class: 'rowlink-skip' do
+        content_tag :td, class: "rowlink-skip" do
           @actions.map do |action|
             render_action(item, **action)
           end.join.html_safe
@@ -287,19 +290,19 @@ module Iquest
         if attr_class(attr).respond_to?(:human_attribute_name)
           attr_class(attr).try(:human_attribute_name, attr)
         elsif @search
-          Ransack::Translate.attribute(attr.to_s.tr(METHOD_DELIMITER, '_'), context: @search.context)
+          Ransack::Translate.attribute(attr.to_s.tr(METHOD_DELIMITER, "_"), context: @search.context)
         else
           attr.to_s.humanize
         end
       end
 
       def description(attr)
-        return ''.html_safe unless attr_class(attr).respond_to?(:human_attribute_description)
+        return "".html_safe unless attr_class(attr).respond_to?(:human_attribute_description)
         description = attr_class(attr).try(:human_attribute_description, attr)
         if description.present?
           "<div class=\"description\">#{description}</div>".html_safe
         else
-          ''.html_safe
+          "".html_safe
         end
       end
 

@@ -1,26 +1,27 @@
-# coding: utf-8
-lib = File.expand_path('../lib', __FILE__)
+lib = File.expand_path("../lib", __FILE__)
 $LOAD_PATH.unshift(lib) unless $LOAD_PATH.include?(lib)
-require 'iquest/simple_table/version'
+require "iquest/simple_table/version"
 
 Gem::Specification.new do |spec|
-  spec.name          = "iquest-simple_table"
-  spec.version       = Iquest::SimpleTable::VERSION
-  spec.authors       = ["Pavel Dusanek, Zlatka Subrova"]
-  spec.email         = ["dusanek@iquest.cz, subrova@iquest.cz"]
-  spec.description   = "Simple table helper"
-  spec.summary       = "Simple table helper, that supports filtering through Ransack"
-  spec.homepage      = "https://github.com/iquest/iquest-simple_table"
-  spec.license       = "MIT"
+  spec.name = "iquest-simple_table"
+  spec.version = Iquest::SimpleTable::VERSION
+  spec.authors = ["Pavel Dusanek, Zlatka Subrova"]
+  spec.email = ["dusanek@iquest.cz, subrova@iquest.cz"]
+  spec.description = "Simple table helper"
+  spec.summary = "Simple table helper, that supports filtering through Ransack"
+  spec.homepage = "https://github.com/iquest/iquest-simple_table"
+  spec.license = "MIT"
 
-  spec.files         = `git ls-files`.split($/)
-  spec.executables   = spec.files.grep(%r{^bin/}) { |f| File.basename(f) }
-  spec.test_files    = spec.files.grep(%r{^(test|spec|features)/})
+  spec.files = `git ls-files`.split($/)
+  spec.executables = spec.files.grep(%r{^bin/}) { |f| File.basename(f) }
   spec.require_paths = ["lib"]
+  spec.required_ruby_version = ">= 3.3"
 
-  spec.add_runtime_dependency 'ransack_simple_form', '>= 0.1.3'
-  spec.add_development_dependency "bundler", "~> 1.3"
+  spec.add_runtime_dependency "ransack_simple_form", ">= 0.1.3"
+  spec.add_development_dependency "bundler", ">= 1.3"
+  spec.add_development_dependency "kaminari"
+  spec.add_development_dependency "minitest"
+  spec.add_development_dependency "rails", ">= 7.1"
   spec.add_development_dependency "rake"
-  spec.add_development_dependency "relaxed-rubocop"
-  spec.add_development_dependency "rubocop"
+  spec.add_development_dependency "sqlite3", ">= 2.0"
 end
