@@ -265,11 +265,6 @@ module Iquest
         string.include?(LINK_PATTERN)
       end
 
-      ACTIONS_TEMPLATE = '<td class="rowlink-skip">
-      <% @actions.each do |action|
-        <%= options[:proc].call(obj) if options[:proc].is_a? Proc %>
-      </td>'
-
       def render_actions(item)
         content_tag :td, class: "rowlink-skip" do
           @actions.map do |action|
