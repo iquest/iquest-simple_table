@@ -31,12 +31,11 @@ gemfile(true) do
   git_source(:github) { |repo| "https://github.com/#{repo}.git" }
 
   # Activate the gem you are reporting the issue against.
-  gem "rails", "5.2.0"
-  gem "activerecord", "5.2.0"
+  gem "rails", ">= 7.1"
   gem "benchmark-ips"
   gem "kaminari"
   gem "memory_profiler"
-  gem "ransack", "1.8.8", require: false
+  gem "ransack", require: false
   gem "iquest-simple_table", path: "../", require: false
   gem "timeasure"
 end
@@ -46,7 +45,7 @@ require "rails/all"
 class BenchApp < Rails::Application
   config.root = __dir__
   config.session_store :cookie_store, key: "cookie_store_key"
-  secrets.secret_key_base = "secret_key_base"
+  config.secret_key_base = "secret_key_base"
 
   config.logger = Logger.new($stdout)
   Rails.logger = config.logger

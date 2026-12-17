@@ -94,9 +94,8 @@ module Iquest
         end
       end
 
-      # TODO: test
       def new_link(_attr, **_options)
-        ActiveSupport::Deprecation.warn("Iquest::SimpleTable#new_link does nothing. Use collection_action")
+        Iquest::SimpleTable.deprecator.warn("Iquest::SimpleTable#new_link does nothing. Use collection_action")
       end
 
       # TODO: test
@@ -125,7 +124,7 @@ module Iquest
 
       TABLE_TEMPLATE = '
       <% if  @options[:responsive] %><div class="table-responsive"><%end%>
-      <table id="<%= @table_id %>" class="<%= @options[:html][:class].join(CLASS_DELIMITER) %> table table-hover table-striped">
+      <table id="<%= @table_id %>" class="<%= Array(@options[:html][:class]).join(CLASS_DELIMITER) %> table table-hover table-striped">
       <thead class="header">
       <tr class="labels">
       <th class="collection-actions"><%= @collection_actions.join %></th>
@@ -202,7 +201,7 @@ module Iquest
       end
 
       def render_search_input(search, options = {})
-        input_options = @search_input_default_options.merge(options).symbolize_keys
+        input_options = @search_input_default_options.merge(options).deep_symbolize_keys
         search_form.input search.dup, input_options
       end
 
@@ -217,7 +216,7 @@ module Iquest
       end
 
       ROWLINK_SKIP = "rowlink-skip".freeze
-      TR_TEMPLATE = '<tr id="<%= row_id %>"><%= actions %>
+      TR_TEMPLATE = '<tr<% if row_id %> id="<%= row_id %>"<% end %>><%= actions %>
       <% columns.each do |attr, options| %>
         <%
         options = columns[attr]
@@ -266,11 +265,6 @@ module Iquest
         string.include?(LINK_PATTERN)
       end
 
-      ACTIONS_TEMPLATE = '<td class="rowlink-skip">
-      <% @actions.each do |action|
-        <%= options[:proc].call(obj) if options[:proc].is_a? Proc %>
-      </td>'
-
       def render_actions(item)
         content_tag :td, class: "rowlink-skip" do
           @actions.map do |action|
@@ -313,6 +307,9 @@ module Iquest
       end
 
       def apply_pagination
+        # A plain Array is rendered whole; wrap it in Kaminari.paginate_array to paginate.
+        return if @collection.is_a?(Array) && !@collection.respond_to?(:page)
+
         page = params[:page] || 1
         per_page = params[:per_page]
         @collection = @collection.page(page).per(per_page)

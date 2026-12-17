@@ -58,6 +58,14 @@ class TableBuilderTest < SimpleTableTestCase
     assert_equal "Name", doc.at_css("thead th:nth-child(2)").text.strip
   end
 
+  def test_renders_plain_array_without_pagination
+    doc = render_table([Person.new(id: 1, name: "Carol")]) { |t| t.column :name }
+
+    assert_equal [["Carol"]], cell_texts(doc)
+    assert_equal "", doc.at_css(".totals-block").text.strip
+    assert_nil doc.at_css(".paginate-block nav")
+  end
+
   def test_renders_empty_array_when_class_is_given
     doc = render_table(Kaminari.paginate_array([]), class: Person) { |t| t.column :name }
 
@@ -98,7 +106,7 @@ class TableBuilderTest < SimpleTableTestCase
 
     assert_equal "First name", doc.at_css("thead th:nth-child(2)").text.strip
     assert_equal [["Dan"]], cell_texts(doc)
-    assert_equal "", doc.at_css("tbody tr")["id"], "objects without dom_id get an empty row id"
+    assert_nil doc.at_css("tbody tr")["id"], "objects without dom_id get no row id"
   end
 
   def test_label_includes_attribute_description
@@ -106,6 +114,12 @@ class TableBuilderTest < SimpleTableTestCase
 
     th = doc.at_css("thead th:nth-child(2)")
     assert_equal "Primary contact address", th.at_css("div.description").text
+  end
+
+  def test_association_label_includes_association_attribute_description
+    doc = render_table(User.all) { |t| t.column "group.name" }
+
+    assert_equal "Name of the group", doc.at_css("thead th:nth-child(2) div.description").text
   end
 
   def test_label_without_description_has_no_description_div
@@ -319,6 +333,12 @@ class TableBuilderTest < SimpleTableTestCase
     assert_equal false, email[:sort]
   end
 
+  def test_new_link_is_deprecated_no_op
+    builder = Iquest::SimpleTable::TableBuilder.new(view, User.all, html: {class: []})
+
+    assert_deprecated(/new_link/, Iquest::SimpleTable.deprecator) { builder.new_link(:x) }
+  end
+
   # --- sorting --------------------------------------------------------------
 
   def test_sort_links_with_search
@@ -401,11 +421,12 @@ class TableBuilderTest < SimpleTableTestCase
 
   def test_search_input_options_from_hash
     doc = render_table(User.ransack) do |t|
-      t.column :name, search: {name_cont: {placeholder: "Find", input_html: {data: {role: "filter"}}}}
+      t.column :name, search: {name_cont: {placeholder: "Find", input_html: {class: "custom", data: {role: "filter"}}}}
     end
 
     input = doc.at_css("tr.filters input[name='q[name_cont]']")
     assert_equal "Find", input["placeholder"]
+    assert_includes input["class"], "custom"
     assert_equal "filter", input["data-role"]
   end
 
