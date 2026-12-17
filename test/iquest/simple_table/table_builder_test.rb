@@ -179,6 +179,38 @@ class TableBuilderTest < SimpleTableTestCase
     assert_equal "/users/#{@alice.id}", link["href"]
   end
 
+  def test_cell_value_is_html_escaped
+    @alice.update!(name: "<script>alert(1)</script>")
+    doc = render_table(User.where(id: @alice.id)) { |t| t.column :name }
+
+    cell = doc.css("tbody td")[1]
+    assert_equal "<script>alert(1)</script>", cell.text.strip
+    assert_nil cell.at_css("script")
+  end
+
+  def test_formatter_returning_plain_string_is_escaped
+    doc = render_table(User.where(id: @alice.id)) { |t| t.column(:name) { |value| "<b>#{value}</b>" } }
+
+    cell = doc.css("tbody td")[1]
+    assert_equal "<b>Alice</b>", cell.text.strip
+    assert_nil cell.at_css("b")
+  end
+
+  def test_formatter_returning_html_safe_string_is_not_escaped
+    doc = render_table(User.where(id: @alice.id)) { |t| t.column(:name) { |value| "<b>#{value}</b>".html_safe } }
+
+    assert_equal "Alice", doc.at_css("tbody td b").text
+  end
+
+  def test_escaped_link_markup_is_not_marked_rowlink_skip
+    @alice.update!(name: '<a href="/x">x</a>')
+    doc = render_table(User.where(id: @alice.id)) { |t| t.column :name }
+
+    cell = doc.css("tbody td")[1]
+    assert_nil cell.at_css("a")
+    refute_includes cell["class"].to_s, "rowlink-skip"
+  end
+
   def test_cell_with_link_is_marked_rowlink_skip
     doc = render_table(User.where(id: @alice.id)) do |t|
       t.column(:name) { |obj, value| link_to(value, user_path(obj)) }

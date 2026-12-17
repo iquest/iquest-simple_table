@@ -223,7 +223,7 @@ module Iquest
       <% columns.each do |attr, options| %>
         <%
         options = columns[attr]
-        value = get_value(attr, object)
+        value = ERB::Util.html_escape(get_value(attr, object))
         html_class = options[:html][:class]
         html_class << " #{ROWLINK_SKIP}" if include_link?(value)
         %>
