@@ -94,9 +94,8 @@ module Iquest
         end
       end
 
-      # TODO: test
       def new_link(_attr, **_options)
-        ActiveSupport::Deprecation.warn("Iquest::SimpleTable#new_link does nothing. Use collection_action")
+        Iquest::SimpleTable.deprecator.warn("Iquest::SimpleTable#new_link does nothing. Use collection_action")
       end
 
       # TODO: test

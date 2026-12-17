@@ -6,6 +6,10 @@ require "iquest/simple_table/attribute_description"
 module Iquest
   module SimpleTable
     include TableHelper
+
+    def self.deprecator
+      @deprecator ||= ActiveSupport::Deprecation.new("1.0", "iquest-simple_table")
+    end
   end
 end
 

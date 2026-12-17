@@ -333,6 +333,12 @@ class TableBuilderTest < SimpleTableTestCase
     assert_equal false, email[:sort]
   end
 
+  def test_new_link_is_deprecated_no_op
+    builder = Iquest::SimpleTable::TableBuilder.new(view, User.all, html: {class: []})
+
+    assert_deprecated(/new_link/, Iquest::SimpleTable.deprecator) { builder.new_link(:x) }
+  end
+
   # --- sorting --------------------------------------------------------------
 
   def test_sort_links_with_search
