@@ -217,7 +217,7 @@ module Iquest
       end
 
       ROWLINK_SKIP = "rowlink-skip".freeze
-      TR_TEMPLATE = '<tr id="<%= row_id %>"><%= actions %>
+      TR_TEMPLATE = '<tr<% if row_id %> id="<%= row_id %>"<% end %>><%= actions %>
       <% columns.each do |attr, options| %>
         <%
         options = columns[attr]

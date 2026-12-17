@@ -98,7 +98,7 @@ class TableBuilderTest < SimpleTableTestCase
 
     assert_equal "First name", doc.at_css("thead th:nth-child(2)").text.strip
     assert_equal [["Dan"]], cell_texts(doc)
-    assert_equal "", doc.at_css("tbody tr")["id"], "objects without dom_id get an empty row id"
+    assert_nil doc.at_css("tbody tr")["id"], "objects without dom_id get no row id"
   end
 
   def test_label_includes_attribute_description
