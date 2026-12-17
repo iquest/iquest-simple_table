@@ -47,4 +47,11 @@ class TableHelperTest < SimpleTableTestCase
 
     assert doc.at_css("div.filter-table-block > div.table-responsive > table")
   end
+
+  def test_responsive_false_omits_responsive_div
+    doc = render_table(User.all, responsive: false) { |t| t.column :name }
+
+    assert_nil doc.at_css("div.table-responsive")
+    assert doc.at_css("div.filter-table-block > table")
+  end
 end
