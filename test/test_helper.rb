@@ -75,6 +75,7 @@ end
 class Person
   include ActiveModel::Model
   include ActiveModel::Conversion
+
   attr_accessor :id, :name
 
   def persisted?
@@ -86,6 +87,7 @@ end
 # human_attribute_name or dom_id support.
 class PlainRow
   extend ActiveModel::Naming
+
   attr_reader :first_name
 
   def initialize(first_name)
@@ -98,17 +100,17 @@ I18n.backend.eager_load!
 I18n.backend.store_translations(:en,
   activerecord: {
     attributes: {
-      user: { name: "Full name", email: "E-mail" },
-      group: { name: "Group name" }
+      user: {name: "Full name", email: "E-mail"},
+      group: {name: "Group name"}
     },
     descriptions: {
-      user: { email: "Primary contact address" },
-      group: { name: "Name of the group" }
+      user: {email: "Primary contact address"},
+      group: {name: "Name of the group"}
     }
   },
-  simple_table: { search: "Search!", reset: "Reset!" },
-  date: { formats: { default: "%d.%m.%Y" } },
-  time: { formats: { default: "%d.%m.%Y %H:%M" } })
+  simple_table: {search: "Search!", reset: "Reset!"},
+  date: {formats: {default: "%d.%m.%Y"}},
+  time: {formats: {default: "%d.%m.%Y %H:%M"}})
 
 require "minitest/autorun"
 require "nokogiri"
@@ -117,7 +119,7 @@ class SimpleTableTestCase < ActionView::TestCase
   setup do
     @group = Group.create!(name: "Admins")
     @alice = User.create!(name: "Alice", email: "alice@example.com", group: @group,
-                          born_on: Date.new(1990, 1, 2), logged_in_at: Time.utc(2020, 3, 4, 5, 6))
+      born_on: Date.new(1990, 1, 2), logged_in_at: Time.utc(2020, 3, 4, 5, 6))
     @bob = User.create!(name: "Bob", email: "bob@example.com")
     controller.request.path_parameters[:controller] = "users"
     controller.request.path_parameters[:action] = "index"

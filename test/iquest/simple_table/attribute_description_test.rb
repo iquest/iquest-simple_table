@@ -22,13 +22,13 @@ class AttributeDescriptionTest < Minitest::Test
   end
 
   def test_namespaced_attribute_uses_model_and_namespace_key
-    I18n.backend.store_translations(:en, activerecord: { descriptions: { "user/group": { name: "Group the user belongs to" } } })
+    I18n.backend.store_translations(:en, activerecord: {descriptions: {"user/group": {name: "Group the user belongs to"}}})
 
     assert_equal "Group the user belongs to", User.human_attribute_description("group.name")
   end
 
   def test_respects_locale_option
-    I18n.backend.store_translations(:cs, activerecord: { descriptions: { user: { email: "Kontaktni adresa" } } })
+    I18n.backend.store_translations(:cs, activerecord: {descriptions: {user: {email: "Kontaktni adresa"}}})
 
     assert_equal "Kontaktni adresa", User.human_attribute_description(:email, locale: :cs)
   end

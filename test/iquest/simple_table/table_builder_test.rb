@@ -115,7 +115,7 @@ class TableBuilderTest < SimpleTableTestCase
   end
 
   def test_header_cell_class_and_data
-    doc = render_table(User.all) { |t| t.column :name, class: "wide", data: { kind: "text" } }
+    doc = render_table(User.all) { |t| t.column :name, class: "wide", data: {kind: "text"} }
 
     th = doc.at_css("thead th:nth-child(2)")
     assert_equal "wide", th["class"]
@@ -191,13 +191,13 @@ class TableBuilderTest < SimpleTableTestCase
   end
 
   def test_cell_class_from_array
-    doc = render_table(User.where(id: @alice.id)) { |t| t.column :name, html: { class: %w[a b] } }
+    doc = render_table(User.where(id: @alice.id)) { |t| t.column :name, html: {class: %w[a b]} }
 
     assert_equal "a b", doc.css("tbody td")[1]["class"]
   end
 
   def test_cell_class_from_string
-    doc = render_table(User.where(id: @alice.id)) { |t| t.column :name, html: { class: "c" } }
+    doc = render_table(User.where(id: @alice.id)) { |t| t.column :name, html: {class: "c"} }
 
     assert_equal "c", doc.css("tbody td")[1]["class"]
   end
@@ -246,18 +246,18 @@ class TableBuilderTest < SimpleTableTestCase
   # --- builder state --------------------------------------------------------
 
   def test_column_stores_normalized_options
-    builder = Iquest::SimpleTable::TableBuilder.new(view, User.ransack, html: { class: [] })
+    builder = Iquest::SimpleTable::TableBuilder.new(view, User.ransack, html: {class: []})
     builder.column "group.name", search: [:group_name_cont, "group_name_eq"]
     builder.column :email, search: "email_cont", sort: false
 
     group = builder.columns["group.name"]
-    assert_equal({ "group_name_cont" => {}, "group_name_eq" => {} }, group[:search])
+    assert_equal({"group_name_cont" => {}, "group_name_eq" => {}}, group[:search])
     assert_equal "group_name", group[:sort]
     assert_equal "", group[:html][:class]
     assert_equal Iquest::SimpleTable::TableBuilder::DEFAULT_FORMATTER, group[:formatter]
 
     email = builder.columns[:email]
-    assert_equal({ "email_cont" => {} }, email[:search])
+    assert_equal({"email_cont" => {}}, email[:search])
     assert_equal false, email[:sort]
   end
 
@@ -293,7 +293,7 @@ class TableBuilderTest < SimpleTableTestCase
   end
 
   def test_sort_with_options
-    doc = render_table(User.ransack) { |t| t.column :name, sort: { email: { default_order: :desc } } }
+    doc = render_table(User.ransack) { |t| t.column :name, sort: {email: {default_order: :desc}} }
 
     assert_equal "/users?q[s]=email desc", CGI.unescape(doc.at_css("a.sort_link")["href"])
   end
@@ -343,7 +343,7 @@ class TableBuilderTest < SimpleTableTestCase
 
   def test_search_input_options_from_hash
     doc = render_table(User.ransack) do |t|
-      t.column :name, search: { name_cont: { placeholder: "Find", input_html: { data: { role: "filter" } } } }
+      t.column :name, search: {name_cont: {placeholder: "Find", input_html: {data: {role: "filter"}}}}
     end
 
     input = doc.at_css("tr.filters input[name='q[name_cont]']")

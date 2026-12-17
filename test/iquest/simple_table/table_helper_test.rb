@@ -25,7 +25,7 @@ class TableHelperTest < SimpleTableTestCase
   end
 
   def test_custom_table_classes
-    doc = render_table(User.all, html: { class: %w[one two] }) { |t| t.column :name }
+    doc = render_table(User.all, html: {class: %w[one two]}) { |t| t.column :name }
 
     assert_equal "one two table table-hover table-striped", doc.at_css("table")["class"]
   end
