@@ -401,11 +401,12 @@ class TableBuilderTest < SimpleTableTestCase
 
   def test_search_input_options_from_hash
     doc = render_table(User.ransack) do |t|
-      t.column :name, search: {name_cont: {placeholder: "Find", input_html: {data: {role: "filter"}}}}
+      t.column :name, search: {name_cont: {placeholder: "Find", input_html: {class: "custom", data: {role: "filter"}}}}
     end
 
     input = doc.at_css("tr.filters input[name='q[name_cont]']")
     assert_equal "Find", input["placeholder"]
+    assert_includes input["class"], "custom"
     assert_equal "filter", input["data-role"]
   end
 
