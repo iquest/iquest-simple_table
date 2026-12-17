@@ -18,10 +18,11 @@ module Iquest
           end
         end
 
-        defaults << options.delete(:default) if options[:default]
+        caller_default = options.delete(:default)
+        defaults << caller_default if caller_default
+        defaults << ""
 
-        options[:default] = ""
-        I18n.translate(defaults.shift, **options)
+        I18n.translate(defaults.shift, **options, default: defaults)
       end
     end
   end

@@ -108,6 +108,12 @@ class TableBuilderTest < SimpleTableTestCase
     assert_equal "Primary contact address", th.at_css("div.description").text
   end
 
+  def test_association_label_includes_association_attribute_description
+    doc = render_table(User.all) { |t| t.column "group.name" }
+
+    assert_equal "Name of the group", doc.at_css("thead th:nth-child(2) div.description").text
+  end
+
   def test_label_without_description_has_no_description_div
     doc = render_table(User.all) { |t| t.column :name }
 
