@@ -315,6 +315,15 @@ class TableBuilderTest < SimpleTableTestCase
     assert_equal ["/users/new", "/users/export"], links
   end
 
+  def test_collection_action_block_without_argument
+    doc = render_table(User.all) do |t|
+      t.column :name
+      t.collection_action { link_to("New", "/users/new") }
+    end
+
+    assert_equal "/users/new", doc.at_css("thead th.collection-actions a")["href"]
+  end
+
   # --- builder state --------------------------------------------------------
 
   def test_column_stores_normalized_options

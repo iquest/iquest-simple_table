@@ -86,7 +86,7 @@ module Iquest
         @actions << options
       end
 
-      def collection_action(action)
+      def collection_action(action = nil)
         if action.is_a? String
           @collection_actions << action
         elsif block_given?
